@@ -22,7 +22,7 @@
 
 void init_gpio(void);
 void init_exti13(void);
-uint8_t numero = 0;
+volatile uint8_t numero = 0;
 
 int main(void){
 
@@ -49,14 +49,15 @@ void init_exti13(void){
     EXTI->FTSR |= EXTI_FTSR_TR13; // Trigger on falling edge
     EXTI->RTSR &= ~(EXTI_RTSR_TR13); // Disable rising edge trigger
     EXTI->SWIER &= ~(EXTI_SWIER_SWIER13); // Disable software interrupt trigger
-    EXTI->PR// Toggle PC13 output (if configured as output) |= EXTI_PR_PR13; // Clear pending interrupt flag for EXTI13
+    EXTI->PR = EXTI_PR_PR13; // Limpia cualquier pendiente previa de EXTI13
 
     NVIC_EnableIRQ(EXTI15_10_IRQn); // Enable EXTI15_10 interrupt in NVIC
 }
+
 void EXTI15_10_IRQHandler(void){
     if(EXTI->PR & EXTI_PR_PR13){ // Check if EXTI13 triggered the interrupt
        
-        EXTI->PR |= EXTI_PR_PR13; // Clear pending interrupt flag for EXTI13
+        EXTI->PR = EXTI_PR_PR13;; // Clear pending interrupt flag for EXTI13
         numero++;
 
     }
