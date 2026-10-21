@@ -17,7 +17,78 @@
  */
 
 
+
 // TAREA 1 - CONTADOR: SUMA Y RESTA POR FOTOCOMPARADORES, CON 4 DISPLAYS DE 7 SEGMENTOS Y UN LED BLINKY
+
+/*
+ ******************************************************************************
+ * DOCUMENTACIÓN :D
+ ******************************************************************************
+ *
+ * HERRAMIENTAS USADAS - HARDWARE ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+ *
+ *  - Tarjeta Nucleo-F411RE (microcontrolador STM32F411RE, ARM Cortex-M4).
+
+ *  - 4 displays de 7 segmentos de ánodo común (millares, centenas, decenas, unidades). Los 7 segmentos (A..G) de los 4 displays están unidos entre
+ *    sí y se activan con 0.
+
+ *  - 4 transistores PNP, uno por display, para encender las pantalla. El transistor conduce cuando su pin está en 0.
+
+ *  - Resistencias limitadoras de corriente para los segmentos y las bases de
+ *    los transistores.
+
+ *  - 2 fotocomparadores (photo-compuertas): uno suma y el otro resta,
+ *    interrumpirse el haz (el que suma está configurado como flanco de bajada; el otro como flanco de subida).
+ *  - 1 LED blinky de la breadboard.
+ *  - Protoboard y cables.
+ *
+ *  Conexión de pines:
+ *
+ *    Segmentos (salidas, activos en 0):
+
+ *      A -> PC8    B -> PB8    C -> PC11   D -> PC12
+ *      E -> PC10   F -> PC9    G -> PD2
+ *
+ *    Selectores de display:
+
+ *      PA6 -> Millares    PA7 -> Centenas
+ *      PC3 -> Decenas     PB7 -> Unidades
+ *
+ *    Fotocomparadores (entradas, interrupción EXTI):
+
+ *      PC2 -> EXTI2 -> suma 1 al contador
+ *      PA0 -> EXTI0 -> resta 1 al contador
+ *
+ *    LED blinky (salida):
+ *      PH1
+ *
+ * FUNCIONAMIENTO DEL SISTEMA ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+ *
+ *  - Al iniciar, main() configura los GPIO (init_gpio), las interrupciones
+ *    externas de los fotocomparadores (el init_EXTI) y los timers (el init_timers). Después se queda en un while(1), todo el trabajo se hace en
+ *    interrupciones.
+ *
+ *  - Contador EXTI: cada vez que se tapa un fotocomparador se genera una
+ *    interrupción; flanco de bajada para sumar, flanco de subida para restar
+ *      EXTI2 (PC2) suma 1; si estaba en 9999 vuelve a 0.
+ *      EXTI0 (PA0) resta 1; si estaba en 0 pasa a 9999. Esto se hace con condicionales
+ *    Después, split_number() separa el contador en sus 4 dígitos y los guarda
+ *    en valores[] (millares, centenas, decenas, unidades), esto para saber qué dibujar; se colocan de forma global para que las demás funciones tengan acceso a la información, sin tener que reescrbir.
+ *
+ *  - Displays (TIM5, cada 4 ms): los 4 displays comparten los segmentos, así
+ *    que se encienden de a uno (multiplexado). En cada interrupción, update_display() apaga los 4 selectores, llama a draw_number() para
+ *    poner en los segmentos el dígito de la posición actual (usando la tabla
+ *    digitos[]), enciende solo el display de esa posición y avanza a la siguiente. Cada display se refresca cada 16 ms (unos 62 Hz), por lo que
+ *    el ojo ve los 4 prendidos al mismo tiempo.
+ *
+ *  - LED blinky (TIM2, cada 250 ms): la interrupción invierte el estado de PH1, así que el LED parpadea con un periodo de 500 ms. Sirve para ver
+ *    que el microcontrolador está funcionando.
+ *
+ *  - Timers: prescaler de 1600 -> 16 MHz / 1600 = 10 kHz (un tick cada
+ *    0,1 ms). TIM2 con ARR = 2500 -> 250 ms. TIM5 con ARR = 40 -> 4 ms.
+ *
+ ******************************************************************************
+ */
 
 #include <stdint.h>
 #include "stm32f411xe.h"
@@ -38,54 +109,10 @@ const uint8_t digitos[10] = {
     0x6F  // '9' -> enciende A, B, C, D, F, G
 };
 
-// Los registros para los pines, dependiendo de qué se quiere mostrar
-
-const uint16_t pin_segmento[7] = {
-    GPIO_ODR_OD8,   // A -> PC8   (bit 0 de digitos[])
-    GPIO_ODR_OD8,   // B -> PB8   (bit 1)
-    GPIO_ODR_OD11,  // C -> PC11  (bit 2)
-    GPIO_ODR_OD12,  // D -> PC12  (bit 3)
-    GPIO_ODR_OD10,  // E -> PC10  (bit 4)
-    GPIO_ODR_OD9,   // F -> PC9   (bit 5)
-    GPIO_ODR_OD2    // G -> PD2   (bit 6)
-};
-
-// Puerto de cada segmento (no están todos en GPIOC)
-
-GPIO_TypeDef * const puerto_segmento[7] = {
-    GPIOC,  // A -> PC8
-    GPIOB,  // B -> PB8
-    GPIOC,  // C -> PC11
-    GPIOC,  // D -> PC12
-    GPIOC,  // E -> PC10
-    GPIOC,  // F -> PC9
-    GPIOD   // G -> PD2
-};
-
 // 4 pantallas - Esto es relacionado con draw_number
                         // Ej. 1  2  3  4
 volatile uint8_t valores[4] = {0, 0, 0, 0};   // [0]=millares, [1]=centenas, [2]=decenas, [3]=unidades
 volatile uint8_t posicion = 0;                // Posición de los valores
-
-// 4 posiciones - Relacionado con update_display
-
-// Tabla para indicar qué pin se prende
-
-const uint16_t selector[4] = {
-    GPIO_ODR_OD6,   // PA6 - Millares
-    GPIO_ODR_OD7,   // PA7 - Centenas
-    GPIO_ODR_OD3,   // PC3 - Decenas
-    GPIO_ODR_OD7,   // PB7 - Unidades
-};
-
-// Puerto de cada selector (no están todos en GPIOA)
-
-GPIO_TypeDef * const puerto_selector[4] = {
-    GPIOA,  // PA6 - Millares
-    GPIOA,  // PA7 - Centenas
-    GPIOC,  // PC3 - Decenas
-    GPIOB,  // PB7 - Unidades
-};
 
 // Contador
 
@@ -183,9 +210,9 @@ void init_gpio(void){
     // Pin 3 (pantalla), Pin 8, Pin 9, Pin 10, Pin 11, Pin 12 (segmentos)
 
     GPIOC->MODER    &= ~(GPIO_MODER_MODE3 | GPIO_MODER_MODE8 | GPIO_MODER_MODE9 | GPIO_MODER_MODE10 | GPIO_MODER_MODE11 | GPIO_MODER_MODE12);                             // Limpiar el modo de los pines PC3, PC8, PC9, PC10, PC11 y PC12
-    GPIOC->MODER    |= (GPIO_MODER_MODE3_0 | GPIO_MODER_MODE8_0 | GPIO_MODER_MODE9_0 | GPIO_MODER_MODE10_0 | GPIO_MODER_MODE11_0 | GPIO_MODER_MODE12_0);                // Configurar PC3, PC8, PC9, PC10, PC11 y PC12 como salidas
-    GPIOC->OTYPER   &= ~(GPIO_OTYPER_OT3 | GPIO_OTYPER_OT8 | GPIO_OTYPER_OT9 | GPIO_OTYPER_OT10 | GPIO_OTYPER_OT11 | GPIO_OTYPER_OT12);                                    // Configurar PC3, PC8, PC9, PC10, PC11 y PC12 como salida push-pull
-    GPIOC->OSPEEDR  &= ~(GPIO_OSPEEDR_OSPEED3 | GPIO_OSPEEDR_OSPEED8 | GPIO_OSPEEDR_OSPEED9 | GPIO_OSPEEDR_OSPEED10 | GPIO_OSPEEDR_OSPEED11 | GPIO_OSPEEDR_OSPEED12); // Configurar PC3, PC8, PC9, PC10, PC11 y PC12 como salida de baja velocidad
+    GPIOC->MODER    |= (GPIO_MODER_MODE3_0 | GPIO_MODER_MODE8_0 | GPIO_MODER_MODE9_0 | GPIO_MODER_MODE10_0 | GPIO_MODER_MODE11_0 | GPIO_MODER_MODE12_0);                  // Configurar PC3, PC8, PC9, PC10, PC11 y PC12 como salidas
+    GPIOC->OTYPER   &= ~(GPIO_OTYPER_OT3 | GPIO_OTYPER_OT8 | GPIO_OTYPER_OT9 | GPIO_OTYPER_OT10 | GPIO_OTYPER_OT11 | GPIO_OTYPER_OT12);                                   // Configurar PC3, PC8, PC9, PC10, PC11 y PC12 como salida push-pull
+    GPIOC->OSPEEDR  &= ~(GPIO_OSPEEDR_OSPEED3 | GPIO_OSPEEDR_OSPEED8 | GPIO_OSPEEDR_OSPEED9 | GPIO_OSPEEDR_OSPEED10 | GPIO_OSPEEDR_OSPEED11 | GPIO_OSPEEDR_OSPEED12);     // Configurar PC3, PC8, PC9, PC10, PC11 y PC12 como salida de baja velocidad
     GPIOC->PUPDR    &= ~(GPIO_PUPDR_PUPD3 | GPIO_PUPDR_PUPD8 | GPIO_PUPDR_PUPD9 | GPIO_PUPDR_PUPD10 | GPIO_PUPDR_PUPD11 | GPIO_PUPDR_PUPD12);                             // Limpiar la resistencia de pull-up/pull-down del pin PC3, PC8, PC9, PC10, PC11 y PC12
     GPIOC->ODR      |= (GPIO_ODR_OD3 | GPIO_ODR_OD8 | GPIO_ODR_OD9 | GPIO_ODR_OD10 | GPIO_ODR_OD11 | GPIO_ODR_OD12);                                                      // Inicializar los pines PC3, PC8, PC9, PC10, PC11 y PC12 en alto (apagados, ánodo común / PNP)
 
@@ -291,35 +318,44 @@ void draw_number(void){
 
     // Patrón
 
-    uint8_t  patron  = digitos[d]; // Qué segmentos se prenden, de la A a la G
+    uint8_t  patron  = digitos[d]; // Qué segmntos se prenden, de la A a la G
 
-    // Apagar los 7 segmentos (con 1, ánodo común) antes de prender los del patrón actual
+    // Apagar los 7 segmentos antes de prender los del patrón actual
 
     GPIOC->ODR |= (GPIO_ODR_OD8 | GPIO_ODR_OD9 | GPIO_ODR_OD10 | GPIO_ODR_OD11 | GPIO_ODR_OD12); // Pone en 1 los 5 segmentos de GPIOC
     GPIOD->ODR |= GPIO_ODR_OD2;                                                                     // Pone en 1 el segmento de GPIOD
     GPIOB->ODR |= GPIO_ODR_OD8;                                                                     // Pone en 1 el segmento de GPIOB
 
-    // Traducción a pines
+    // Traducción a pines: si el bit del segmento está en 1, se prende con 0 su pin 
+    if (patron & (1<<0)) GPIOC->ODR &= ~GPIO_ODR_OD8;   // A -> PC8   (bit 0)
+    if (patron & (1<<1)) GPIOB->ODR &= ~GPIO_ODR_OD8;   // B -> PB8   (bit 1)
+    if (patron & (1<<2)) GPIOC->ODR &= ~GPIO_ODR_OD11;  // C -> PC11  (bit 2)
+    if (patron & (1<<3)) GPIOC->ODR &= ~GPIO_ODR_OD12;  // D -> PC12  (bit 3)
+    if (patron & (1<<4)) GPIOC->ODR &= ~GPIO_ODR_OD10;  // E -> PC10  (bit 4)
+    if (patron & (1<<5)) GPIOC->ODR &= ~GPIO_ODR_OD9;   // F -> PC9   (bit 5)
+    if (patron & (1<<6)) GPIOD->ODR &= ~GPIO_ODR_OD2;   // G -> PD2   (bit 6)
 
-    for (uint8_t k = 0; k < 7; k++) {                     // Recorrer los 7 segmentos k=0 (A) hasta k=6 (G)
-        if (patron & (1<<k)) {                            // Checar si el bit k está en 1
-            puerto_segmento[k]->ODR &= ~pin_segmento[k];  // Prender con 0 el pin de la casilla k (ánodo común)
-        }
-    }
-
-    // Nota: La relación entre la tabla dígitos y la tabla pin_segmentos. Digitos dice qué segmentos se prenden; a cada segmento se le asigna un bit, luego
-    //       pin_segmento traduce el número de segment k (el bit de la tabla de dígitos) al bit real de los puertos. El ciclo for hace esa traducción, bit por bit.
+    // Nota para recordar funcionamiento: La tabla dígitos dice qué segmentos se prenden; a cada segmento se le asigna un bit (A=bit 0 ... G=bit 6).
+    //                                    Cada if revisa un bit y prende el pin real de ese segmento, en su puerto (no están todos en GPIOC).
 }
 
 void update_display(void){
 
     // Lógica para actualizar la pantalla de 7 segmentos
 
-    GPIOB->ODR |= GPIO_ODR_OD7;                              // Apagar todos los selectores (con 1, PNP)
+    GPIOB->ODR |= GPIO_ODR_OD7;                              // Apagar todos los selectores 
     GPIOC->ODR |= GPIO_ODR_OD3;
     GPIOA->ODR |= (GPIO_ODR_OD6 | GPIO_ODR_OD7);
     draw_number();                                           // Dibujar el número
-    puerto_selector[posicion]->ODR &= ~selector[posicion];   // Encender el display correspondiente (con 0, PNP)
+
+    // Encender el display correspondiente (como tengo una pantalla de ánodo común, se escribe 0)
+
+    switch (posicion) {
+        case 0: GPIOA->ODR &= ~GPIO_ODR_OD6; break;          // PA6 - Millares
+        case 1: GPIOA->ODR &= ~GPIO_ODR_OD7; break;          // PA7 - Centenas
+        case 2: GPIOC->ODR &= ~GPIO_ODR_OD3; break;          // PC3 - Decenas
+        case 3: GPIOB->ODR &= ~GPIO_ODR_OD7; break;          // PB7 - Unidades
+    }
 
     // Avanazar
 
@@ -348,7 +384,6 @@ void init_EXTI(void){
     EXTI->FTSR |= EXTI_FTSR_TR2; // Disparo por flanco de bajada
 
     EXTI->RTSR &= ~EXTI_RTSR_TR0; // Sin disparo por flanco de subida
-    EXTI->FTSR |= EXTI_FTSR_TR0; // Disparo por flanco de bajada
 
     EXTI->PR = EXTI_PR_PR2; // Limpiar la bandera pendiente (se limpia escribiendo 1)
     EXTI->IMR |= EXTI_IMR_MR2; // Desenmascarar la línea 2 (habilitar la interrupción)
