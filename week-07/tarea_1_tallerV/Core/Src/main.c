@@ -335,8 +335,8 @@ void draw_number(void){
     if (patron & (1<<5)) GPIOC->ODR &= ~GPIO_ODR_OD9;   // F -> PC9   (bit 5)
     if (patron & (1<<6)) GPIOD->ODR &= ~GPIO_ODR_OD2;   // G -> PD2   (bit 6)
 
-    // Nota para recordar funcionamiento: La tabla dígitos dice qué segmentos se prenden; a cada segmento se le asigna un bit (A=bit 0 ... G=bit 6).
-    //                                    Cada if revisa un bit y prende el pin real de ese segmento, en su puerto (no están todos en GPIOC).
+    // Nota: La tabla dígitos dice qué segmentos se prenden; a cada segmento se le asigna un bit (A=bit 0 ... G=bit 6).
+    //       Cada if revisa un bit y prende el pin real de ese segmento, en su puerto (no están todos en GPIOC).
 }
 
 void update_display(void){
@@ -380,10 +380,10 @@ void init_EXTI(void){
     SYSCFG->EXTICR[0] &= ~SYSCFG_EXTICR1_EXTI0; // Limpiar la selección de puerto para la línea 0
     SYSCFG->EXTICR[0] |= SYSCFG_EXTICR1_EXTI0_PA; // La línea EXTI0 viene del puerto A (PA0)
 
-    EXTI->RTSR &= ~EXTI_RTSR_TR2; // Sin disparo por flanco de subida
-    EXTI->FTSR |= EXTI_FTSR_TR2; // Disparo por flanco de bajada
-
-    EXTI->RTSR &= ~EXTI_RTSR_TR0; // Sin disparo por flanco de subida
+    EXTI->RTSR |= EXTI_RTSR_TR2; // Disparo por flanco de bajada
+    
+    EXTI->RTSR &= ~EXTI_RTSR_TR0;
+    EXTI->FTSR |= EXTI_FTSR_TR0; // Disparo por flanco de subida
 
     EXTI->PR = EXTI_PR_PR2; // Limpiar la bandera pendiente (se limpia escribiendo 1)
     EXTI->IMR |= EXTI_IMR_MR2; // Desenmascarar la línea 2 (habilitar la interrupción)
