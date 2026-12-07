@@ -1,0 +1,6 @@
+/home/camiloe/Documentos/Unal/A1 Semestre 11/Taller 5/stm32-course-cespejom/Examen_TallerV/Core/common/ds1307.c:28:16:to_bcd	16	static
+/home/camiloe/Documentos/Unal/A1 Semestre 11/Taller 5/stm32-course-cespejom/Examen_TallerV/Core/common/ds1307.c:33:16:from_bcd	16	static
+/home/camiloe/Documentos/Unal/A1 Semestre 11/Taller 5/stm32-course-cespejom/Examen_TallerV/Core/common/ds1307.c:41:6:ds1307_set_time	40	static
+/home/camiloe/Documentos/Unal/A1 Semestre 11/Taller 5/stm32-course-cespejom/Examen_TallerV/Core/common/ds1307.c:50:6:ds1307_get_time	48	static
+/home/camiloe/Documentos/Unal/A1 Semestre 11/Taller 5/stm32-course-cespejom/Examen_TallerV/Core/common/ds1307.c:65:6:ds1307_set_date	40	static
+/home/camiloe/Documentos/Unal/A1 Semestre 11/Taller 5/stm32-course-cespejom/Examen_TallerV/Core/common/ds1307.c:74:6:ds1307_get_date	48	static

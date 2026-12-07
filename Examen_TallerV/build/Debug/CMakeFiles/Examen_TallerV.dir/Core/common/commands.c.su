@@ -1,0 +1,13 @@
+/home/camiloe/Documentos/Unal/A1 Semestre 11/Taller 5/stm32-course-cespejom/Examen_TallerV/Core/common/commands.c:49:6:commands_execute	16	static
+/home/camiloe/Documentos/Unal/A1 Semestre 11/Taller 5/stm32-course-cespejom/Examen_TallerV/Core/common/commands.c:80:13:arg_num	32	static
+/home/camiloe/Documentos/Unal/A1 Semestre 11/Taller 5/stm32-course-cespejom/Examen_TallerV/Core/common/commands.c:92:13:cmd_help	8	static
+/home/camiloe/Documentos/Unal/A1 Semestre 11/Taller 5/stm32-course-cespejom/Examen_TallerV/Core/common/commands.c:110:13:cmd_mco	24	static
+/home/camiloe/Documentos/Unal/A1 Semestre 11/Taller 5/stm32-course-cespejom/Examen_TallerV/Core/common/commands.c:133:13:cmd_mcodiv	32	static
+/home/camiloe/Documentos/Unal/A1 Semestre 11/Taller 5/stm32-course-cespejom/Examen_TallerV/Core/common/commands.c:148:13:cmd_settime	40	static
+/home/camiloe/Documentos/Unal/A1 Semestre 11/Taller 5/stm32-course-cespejom/Examen_TallerV/Core/common/commands.c:164:13:cmd_gettime	16	static
+/home/camiloe/Documentos/Unal/A1 Semestre 11/Taller 5/stm32-course-cespejom/Examen_TallerV/Core/common/commands.c:176:13:cmd_setdate	40	static
+/home/camiloe/Documentos/Unal/A1 Semestre 11/Taller 5/stm32-course-cespejom/Examen_TallerV/Core/common/commands.c:192:13:cmd_getdate	16	static
+/home/camiloe/Documentos/Unal/A1 Semestre 11/Taller 5/stm32-course-cespejom/Examen_TallerV/Core/common/commands.c:204:13:cmd_adcfs	32	static
+/home/camiloe/Documentos/Unal/A1 Semestre 11/Taller 5/stm32-course-cespejom/Examen_TallerV/Core/common/commands.c:217:13:cmd_adcdata	16	static
+/home/camiloe/Documentos/Unal/A1 Semestre 11/Taller 5/stm32-course-cespejom/Examen_TallerV/Core/common/commands.c:229:13:cmd_motor	40	static
+/home/camiloe/Documentos/Unal/A1 Semestre 11/Taller 5/stm32-course-cespejom/Examen_TallerV/Core/common/commands.c:249:13:cmd_duty	40	static

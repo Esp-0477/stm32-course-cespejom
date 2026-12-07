@@ -1,0 +1,3 @@
+/home/camiloe/Documentos/Unal/A1 Semestre 11/Taller 5/stm32-course-cespejom/Examen_TallerV/Core/common/heartbeat.c:27:6:heartbeat_init	48	static
+/home/camiloe/Documentos/Unal/A1 Semestre 11/Taller 5/stm32-course-cespejom/Examen_TallerV/Core/common/heartbeat.c:62:6:TIM4_IRQHandler	8	static
+/home/camiloe/Documentos/Unal/A1 Semestre 11/Taller 5/stm32-course-cespejom/Examen_TallerV/Core/common/heartbeat.c:69:6:HAL_TIM_PeriodElapsedCallback	16	static

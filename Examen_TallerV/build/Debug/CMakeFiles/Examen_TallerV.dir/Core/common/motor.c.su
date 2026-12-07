@@ -1,0 +1,6 @@
+/home/camiloe/Documentos/Unal/A1 Semestre 11/Taller 5/stm32-course-cespejom/Examen_TallerV/Core/common/motor.c:29:6:motor_init	64	static
+/home/camiloe/Documentos/Unal/A1 Semestre 11/Taller 5/stm32-course-cespejom/Examen_TallerV/Core/common/motor.c:82:6:motor_set	24	static
+/home/camiloe/Documentos/Unal/A1 Semestre 11/Taller 5/stm32-course-cespejom/Examen_TallerV/Core/common/motor.c:101:6:motor_stop	4	static
+/home/camiloe/Documentos/Unal/A1 Semestre 11/Taller 5/stm32-course-cespejom/Examen_TallerV/Core/common/motor.c:111:6:motor_set_duty	16	static
+/home/camiloe/Documentos/Unal/A1 Semestre 11/Taller 5/stm32-course-cespejom/Examen_TallerV/Core/common/motor.c:121:10:motor_get_duty	4	static
+/home/camiloe/Documentos/Unal/A1 Semestre 11/Taller 5/stm32-course-cespejom/Examen_TallerV/Core/common/motor.c:127:13:motor_get_dir	4	static

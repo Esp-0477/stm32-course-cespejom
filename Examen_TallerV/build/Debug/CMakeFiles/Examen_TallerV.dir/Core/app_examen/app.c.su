@@ -1,0 +1,8 @@
+/home/camiloe/Documentos/Unal/A1 Semestre 11/Taller 5/stm32-course-cespejom/Examen_TallerV/Core/app_examen/app.c:62:6:app_init	8	static
+/home/camiloe/Documentos/Unal/A1 Semestre 11/Taller 5/stm32-course-cespejom/Examen_TallerV/Core/app_examen/app.c:77:6:app_loop	48	static
+/home/camiloe/Documentos/Unal/A1 Semestre 11/Taller 5/stm32-course-cespejom/Examen_TallerV/Core/app_examen/app.c:111:13:button_init	32	static
+/home/camiloe/Documentos/Unal/A1 Semestre 11/Taller 5/stm32-course-cespejom/Examen_TallerV/Core/app_examen/app.c:126:6:EXTI4_IRQHandler	8	static
+/home/camiloe/Documentos/Unal/A1 Semestre 11/Taller 5/stm32-course-cespejom/Examen_TallerV/Core/app_examen/app.c:133:6:HAL_GPIO_EXTI_Callback	16	static
+/home/camiloe/Documentos/Unal/A1 Semestre 11/Taller 5/stm32-course-cespejom/Examen_TallerV/Core/app_examen/app.c:147:13:draw_rtc	48	static
+/home/camiloe/Documentos/Unal/A1 Semestre 11/Taller 5/stm32-course-cespejom/Examen_TallerV/Core/app_examen/app.c:168:13:draw_motor	32	static
+/home/camiloe/Documentos/Unal/A1 Semestre 11/Taller 5/stm32-course-cespejom/Examen_TallerV/Core/app_examen/app.c:181:13:draw_joystick	48	static

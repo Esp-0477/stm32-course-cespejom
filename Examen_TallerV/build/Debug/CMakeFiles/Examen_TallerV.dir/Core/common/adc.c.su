@@ -1,0 +1,5 @@
+/home/camiloe/Documentos/Unal/A1 Semestre 11/Taller 5/stm32-course-cespejom/Examen_TallerV/Core/common/adc.c:43:6:adc_init	72	static
+/home/camiloe/Documentos/Unal/A1 Semestre 11/Taller 5/stm32-course-cespejom/Examen_TallerV/Core/common/adc.c:143:10:adc_set_fs	16	static
+/home/camiloe/Documentos/Unal/A1 Semestre 11/Taller 5/stm32-course-cespejom/Examen_TallerV/Core/common/adc.c:150:10:adc_get_fs	4	static
+/home/camiloe/Documentos/Unal/A1 Semestre 11/Taller 5/stm32-course-cespejom/Examen_TallerV/Core/common/adc.c:158:6:DMA2_Stream0_IRQHandler	8	static
+/home/camiloe/Documentos/Unal/A1 Semestre 11/Taller 5/stm32-course-cespejom/Examen_TallerV/Core/common/adc.c:165:6:HAL_ADC_ConvCpltCallback	24	static
